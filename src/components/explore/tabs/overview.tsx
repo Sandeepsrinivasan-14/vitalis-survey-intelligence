@@ -52,7 +52,7 @@ export function OverviewTab({ view }: { view: ExploreView }) {
                   <p className="font-medium">{a.title}</p>
                   <p className="text-sm text-muted-foreground">{a.detail}</p>
                 </div>
-                <Link href={`/explore?${filtersToQuery(filters, { tab: a.tab })}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                <Link href={`/explore?${filtersToQuery(filters, { tab: a.tab, source: view.imported ? 'imported' : undefined })}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
                   Review
                 </Link>
               </li>

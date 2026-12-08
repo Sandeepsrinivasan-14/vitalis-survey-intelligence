@@ -101,7 +101,7 @@ describe('Executive brief', () => {
 
 describe('CSV export', () => {
   it('downloads the filtered records as CSV', async () => {
-    const res = GET(new Request('http://localhost/explore/export?state=Eastmere&gender=female'));
+    const res = await GET(new Request('http://localhost/explore/export?state=Eastmere&gender=female'));
     expect(res.headers.get('Content-Type')).toContain('text/csv');
     expect(res.headers.get('Content-Disposition')).toMatch(/attachment; filename="vitalis-survey-2026-06-30\.csv"/);
     const lines = (await res.text()).trim().split('\n');
@@ -111,8 +111,8 @@ describe('CSV export', () => {
   });
 
   it('includes duplicates and flagged rows only when asked for the raw set', async () => {
-    const clean = (await GET(new Request('http://localhost/explore/export')).text()).trim().split('\n').length;
-    const raw = (await GET(new Request('http://localhost/explore/export?set=raw')).text()).trim().split('\n').length;
+    const clean = (await (await GET(new Request('http://localhost/explore/export'))).text()).trim().split('\n').length;
+    const raw = (await (await GET(new Request('http://localhost/explore/export?set=raw'))).text()).trim().split('\n').length;
     expect(raw).toBeGreaterThan(clean);
   });
 });
@@ -120,10 +120,10 @@ describe('CSV export', () => {
 describe('CSV export rate limit', () => {
   it('answers 429 with Retry-After once a client downloads too often', async () => {
     const mk = () => new Request('http://localhost/explore/export', { headers: { 'x-forwarded-for': '203.0.113.9' } });
-    let last = GET(mk());
-    for (let i = 0; i < 25 && last.status === 200; i += 1) last = GET(mk());
+    let last = await GET(mk());
+    for (let i = 0; i < 25 && last.status === 200; i += 1) last = await GET(mk());
     expect(last.status).toBe(429);
     expect(Number(last.headers.get('Retry-After'))).toBeGreaterThan(0);
-    expect(GET(new Request('http://localhost/explore/export', { headers: { 'x-forwarded-for': '198.51.100.4' } })).status).toBe(200);
+    expect((await GET(new Request('http://localhost/explore/export', { headers: { 'x-forwarded-for': '198.51.100.4' } }))).status).toBe(200);
   });
 });

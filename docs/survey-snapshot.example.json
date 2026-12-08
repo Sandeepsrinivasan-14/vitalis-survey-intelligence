@@ -1,0 +1,12 @@
+{
+  "states": ["Example State"],
+  "districts": [{ "id": "D1", "name": "Example District", "state": "Example State" }],
+  "facilities": [{ "id": "F1", "code": "PHC1", "name": "Example PHC", "district": "Example District", "state": "Example State", "target": 80 }],
+  "collectors": [{ "id": 1, "label": "Collector 1" }],
+  "records": [{
+    "id": "R001", "state": "Example State", "district": "Example District", "facilityCode": "PHC1", "collectorId": 1,
+    "date": "2026-11-15", "gender": "female", "age": 40, "systolic": 128, "diastolic": 82,
+    "saltGrams": 5.1, "bmi": null, "smoker": null
+  }],
+  "start": "2026-11-01", "end": "2026-12-01", "asOf": "2026-11-21"
+}

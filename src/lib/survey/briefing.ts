@@ -51,8 +51,8 @@ export function buildBriefing(view: ExploreView): Briefing {
     `${quality.cleanRate}% of submitted records pass every quality check; ${quality.byType['duplicate-id'].toLocaleString('en-IN')} duplicate IDs and ${quality.byType['future-date'].toLocaleString('en-IN')} future-dated rows were left out of all figures.`,
   );
 
-  const coverage = buildCoverage(scopeClean, dataset, scope);
-  if (coverage.overall.rate !== null) {
+  const coverage = view.imported ? null : buildCoverage(scopeClean, dataset, scope);
+  if (coverage && coverage.overall.rate !== null) {
     const weakest = coverage.byDistrict.filter((d) => d.status === 'low').map((d) => d.name);
     const gaps = coverage.byGender.filter((g) => g.underRepresented).map((g) => g.gender);
     points.push(

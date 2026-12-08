@@ -42,12 +42,13 @@ export function RecordsTab({ view, params }: { view: ExploreView; params: Record
   const rows = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const href = (extra: Record<string, string | undefined>) =>
-    `/explore?${filtersToQuery(view.filters, { tab: 'records', q: q || undefined, sort, dir, ...extra })}`;
+    `/explore?${filtersToQuery(view.filters, { tab: 'records', source: view.imported ? 'imported' : undefined, q: q || undefined, sort, dir, ...extra })}`;
 
   return (
     <Panel title="Respondent records" description={`${matches.length.toLocaleString('en-IN')} de-duplicated records. Respondents are identified by an ID only; there are no names.`}>
       <form action="/explore" method="get" role="search" aria-label="Search records" className="no-print mb-4 flex flex-wrap items-center gap-2">
         <input type="hidden" name="tab" value="records" />
+        {view.imported && <input type="hidden" name="source" value="imported" />}
         {Object.entries(view.filters).map(([k, v]) => (v ? <input key={k} type="hidden" name={k} value={v} /> : null))}
         <label htmlFor="records-q" className="sr-only">
           Search by ID, district or facility

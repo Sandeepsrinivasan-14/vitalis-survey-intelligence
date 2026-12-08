@@ -5,6 +5,7 @@ import type { SurveyDataset, SurveyRecord } from './types';
 
 export interface ExploreView {
   dataset: SurveyDataset;
+  imported: boolean;
   filters: SurveyFilters;
   /** Submitted records matching the filters (includes duplicates and bad rows). */
   raw: SurveyRecord[];
@@ -16,13 +17,17 @@ export interface ExploreView {
   scopeTarget: number;
 }
 
-export function loadView(params: Record<string, string | string[] | undefined>): ExploreView {
-  const dataset = getSurvey();
+export function loadView(
+  params: Record<string, string | string[] | undefined>,
+  dataset = getSurvey(),
+  imported = false,
+): ExploreView {
   const filters = parseFilters(params, dataset);
   const scope = { state: filters.state, district: filters.district };
   const cleanAll = analysisSet(dataset.records, dataset.asOf);
   return {
     dataset,
+    imported,
     filters,
     raw: applyFilters(dataset.records, filters),
     clean: applyFilters(cleanAll, filters),

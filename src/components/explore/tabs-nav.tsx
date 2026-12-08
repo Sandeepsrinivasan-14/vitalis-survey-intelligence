@@ -18,14 +18,14 @@ export function isTab(value: string | undefined): value is TabId {
   return TABS.some((t) => t.id === value);
 }
 
-export function TabsNav({ active, filters }: { active: TabId; filters: SurveyFilters }) {
+export function TabsNav({ active, filters, imported }: { active: TabId; filters: SurveyFilters; imported?: boolean }) {
   return (
     <nav aria-label="Survey sections" className="no-print -mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul className="glass inline-flex min-w-full gap-1 rounded-2xl p-1.5 sm:min-w-0">
-        {TABS.map((tab) => (
+        {TABS.filter(tab => !imported || tab.id !== 'coverage').map((tab) => (
           <li key={tab.id}>
             <Link
-              href={`/explore?${filtersToQuery(filters, { tab: tab.id })}`}
+              href={`/explore?${filtersToQuery(filters, { tab: tab.id, source: imported ? 'imported' : undefined })}`}
               scroll={false}
               aria-current={tab.id === active ? 'page' : undefined}
               className={cn(

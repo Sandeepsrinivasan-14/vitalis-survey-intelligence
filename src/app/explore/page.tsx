@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { surveySource } from '@/lib/survey/source';
 import { Suspense } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { FiltersBar } from '@/components/explore/filters-bar';
@@ -25,10 +27,12 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<Params> }) {
   const params = await searchParams;
-  const view = loadView(params);
+  const source = await surveySource(first(params.source));
+  if (!source) notFound();
+  const view = loadView(params, source.dataset, source.imported);
   const requested = first(params.tab);
-  const tab: TabId = isTab(requested) ? requested : 'overview';
-  const query = filtersToQuery(view.filters);
+  const tab: TabId = isTab(requested) && (!view.imported || requested !== 'coverage') ? requested : 'overview';
+  const query = filtersToQuery(view.filters, { source: view.imported ? 'imported' : undefined });
 
   return (
     <div className="space-y-6">
@@ -39,7 +43,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         </p>
         <p className="glass inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm">
           <FlaskConical className="h-4 w-4 text-primary" aria-hidden="true" />
-          Demonstration data: every place, facility and respondent here is synthetic.
+          {view.imported ? 'Imported survey snapshot. Access is restricted to state administrators.' : 'Demonstration data: every place, facility and respondent here is synthetic.'}
         </p>
       </header>
 
@@ -55,7 +59,7 @@ export default async function ExplorePage({ searchParams }: { searchParams: Prom
         </Suspense>
       ) : null}
 
-      <TabsNav active={tab} filters={view.filters} />
+      <TabsNav active={tab} filters={view.filters} imported={view.imported} />
 
       <div id="panel" role="region" aria-label={tab}>
         {tab === 'overview' && <OverviewTab view={view} />}

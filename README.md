@@ -248,12 +248,24 @@ AUTH_SECRET=... AUTH_USERS='[...]' GEMINI_API_KEY=... npm start
 
 Serve over HTTPS in production: the session cookie is marked `Secure`.
 
+## Importing a private survey
+
+Deploy on a server with a persistent, access-restricted volume. Set `SURVEY_SNAPSHOT_PATH` to an absolute
+file path on that volume, outside `public/`, and give the application write access to its parent directory.
+On Docker, mount the volume at the configured path. State administrators can upload a de-identified
+snapshot from their dashboard. The upload replaces the previous snapshot atomically. Keep previous
+versions in your own backup workflow.
+
+The upload accepts JSON with the fields defined in `src/lib/survey/types.ts`. Use the
+[example snapshot](docs/survey-snapshot.example.json) as a template, supply real enrolment targets and
+calendar dates, and omit names and direct identifiers. Private reports and exports require a valid
+state-administrator session. The coverage tab uses synthetic register denominators in the public demo
+and is omitted for imported data.
+
 ## Known limitations
 
-- **Demonstration data only.** The explorer runs on a generated survey of fictional places. There is no database and no
-  way to load a real survey into the explorer yet; the file checker validates a CSV in the browser but does not store it.
-- The explorer is public by design because it contains no real data. Put it behind the existing role middleware before
-  pointing it at anything real.
+- The public explorer uses a generated survey of fictional places. The CSV checker runs in the browser.
+  Private uploads use one persistent JSON snapshot per deployment and require state-administrator access.
 - Users are managed through the `AUTH_USERS` variable; there is no self-service sign-up or password reset.
 - The clinical roles share one sample dataset; the IT role has its own system sample.
 - The collector signals (rounded readings, uniform answers, unusual pace) are screening prompts. Honest teams can trip

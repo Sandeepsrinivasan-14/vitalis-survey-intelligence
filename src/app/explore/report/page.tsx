@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { surveySource } from '@/lib/survey/source';
 import { PrintButton } from '@/components/explore/print-button';
 import { SeverityBadge, StatusBadge } from '@/components/explore/ui-bits';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -13,7 +15,10 @@ export const metadata: Metadata = { title: 'Executive brief', robots: { index: f
 type Params = Record<string, string | string[] | undefined>;
 
 export default async function ReportPage({ searchParams }: { searchParams: Promise<Params> }) {
-  const view = loadView(await searchParams);
+  const params = await searchParams;
+  const source = await surveySource(Array.isArray(params.source) ? params.source[0] : params.source);
+  if (!source) notFound();
+  const view = loadView(params, source.dataset, source.imported);
   const { dataset, filters, scope, scopeClean, raw, clean } = view;
   const briefing = buildBriefing(view);
   const districts = districtProgress(scopeClean, dataset, scope);
@@ -27,7 +32,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
           <div>
             <p className="text-sm font-medium text-muted-foreground">Vitalis executive brief</p>
             <h1 className="text-3xl font-semibold">{scopeLabel}</h1>
-            <p className="text-muted-foreground">As of {formatDate(dataset.asOf)} · demonstration data</p>
+            <p className="text-muted-foreground">As of {formatDate(dataset.asOf)} · {view.imported ? 'imported survey' : 'demonstration data'}</p>
           </div>
           <PrintButton />
         </div>
